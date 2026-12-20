@@ -85,9 +85,27 @@ impl<'a> Request<'a> {
     }
 }
 
+pub trait RawParam {
+    fn raw_param(self, key: String, value: String) -> Self;
+}
+
+impl<'a> RawParam for Request<'a> {
+    fn raw_param(mut self, key: String, value: String) -> Self {
+        self.params = self.params.raw(key, value);
+        self
+    }
+}
+
 macro_rules! wrap_request {
     ($name:ident) => {
         pub struct $name<'a>(pub(crate) crate::client::Request<'a>);
+
+        impl<'a> crate::client::RawParam for $name<'a> {
+            fn raw_param(mut self, key: String, value: String) -> Self {
+                self.0 = self.0.raw_param(key, value);
+                self
+            }
+        }
 
         impl<'a> $name<'a> {
             pub(crate) fn new(client: &'a crate::client::Client, method: &'static str) -> Self {

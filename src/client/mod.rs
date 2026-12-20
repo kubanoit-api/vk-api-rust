@@ -21,6 +21,7 @@ pub use groups::Groups;
 pub use likes::Likes;
 pub use messages::Messages;
 pub use photos::Photos;
+pub use request::RawParam;
 pub use request::Request;
 pub(crate) use request::wrap_request;
 pub use stats::Stats;

@@ -5,7 +5,7 @@ mod params;
 
 pub use client::{
     Client, DEFAULT_API_VERSION, DEFAULT_BASE_URL, EXECUTE_LIMIT, Groups, Likes, Messages, Photos,
-    Request, Stats, UploadBytes, Users, Wall,
+    RawParam, Request, Stats, UploadBytes, Users, Wall,
 };
 pub use error::{CAPTCHA_NEEDED, Error, FLOOD_ERROR, Result, VkError};
 pub use models::{
