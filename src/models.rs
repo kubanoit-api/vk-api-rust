@@ -304,7 +304,7 @@ pub struct ChatSettings {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct CanWrite {
     #[serde(default)]
-    pub allowed: Option<i64>,
+    pub allowed: Option<bool>,
     #[serde(flatten)]
     pub extra: Extra,
 }
@@ -336,6 +336,26 @@ pub struct Conversation {
     pub current_keyboard: Option<Value>,
     #[serde(flatten)]
     pub extra: Extra,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ConversationEntry {
+    WithMessage {
+        conversation: Box<Conversation>,
+        #[serde(default)]
+        last_message: Option<Box<Message>>,
+    },
+    Plain(Box<Conversation>),
+}
+
+impl ConversationEntry {
+    pub fn conversation(&self) -> &Conversation {
+        match self {
+            ConversationEntry::WithMessage { conversation, .. } => conversation,
+            ConversationEntry::Plain(conversation) => conversation,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -504,11 +524,11 @@ pub struct TokenPermissions {
     pub permissions: Vec<Value>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Feed<T> {
     #[serde(default)]
     pub count: i64,
-    #[serde(default)]
+    #[serde(default = "Vec::new")]
     pub items: Vec<T>,
     #[serde(default)]
     pub profiles: Vec<User>,

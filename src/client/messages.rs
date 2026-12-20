@@ -1,6 +1,6 @@
 use super::{Client, wrap_request};
 use crate::error::Result;
-use crate::models::{ChatCreated, Conversation, Feed, InviteLink, Message, MessageSent};
+use crate::models::{ChatCreated, ConversationEntry, Feed, InviteLink, Message, MessageSent};
 use crate::params::Param;
 use serde_json::Value;
 
@@ -61,7 +61,7 @@ impl<'a> Messages<'a> {
         })
     }
 
-    pub async fn get_conversations_by_id<I>(&self, peer_ids: I) -> Result<Feed<Conversation>>
+    pub async fn get_conversations_by_id<I>(&self, peer_ids: I) -> Result<Feed<ConversationEntry>>
     where
         I: IntoIterator,
         I::Item: Param,
@@ -409,7 +409,7 @@ impl<'a> MessagesConversations<'a> {
         self.param("group_id", group_id)
     }
 
-    pub async fn send_feed(self) -> Result<Feed<Conversation>> {
+    pub async fn send_feed(self) -> Result<Feed<ConversationEntry>> {
         self.0.send_as().await
     }
 }
@@ -653,7 +653,7 @@ impl<'a> MessagesSearchConversations<'a> {
         self.param("group_id", group_id)
     }
 
-    pub async fn send_feed(self) -> Result<Feed<Conversation>> {
+    pub async fn send_feed(self) -> Result<Feed<ConversationEntry>> {
         self.0.send_as().await
     }
 }
