@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "name": "VK API",
+    "screen_name": "apiclub",
+    "is_closed": 0,
+    "type": "group",
+    "is_admin": 1,
+    "admin_level": 3,
+    "is_member": 1,
+    "is_advertiser": 1,
+    "photo_50": "https://sun1-19.userapi.com/s50.png",
+    "photo_100": "https://sun1-19.userapi.com/s100.png",
+    "photo_200": "https://sun1-19.userapi.com/s200.png",
+    "photo_max": "https://sun1-19.userapi.com/s200.png",
+    "status": "Статус сообщества",
+    "description": "Клуб для разработчиков",
+    "members_count": 1261941,
+    "verified": 1,
+    "site": "https://dev.vk.com",
+    "city": {"id": 1, "title": "Moscow"},
+    "country": {"id": 1, "title": "Russia"}
+  }
+]
