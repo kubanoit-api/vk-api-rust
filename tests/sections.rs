@@ -427,3 +427,20 @@ async fn users_lenient_booleans() {
     assert_eq!(users[0].is_closed, Some(false));
     assert_eq!(users[1].is_closed, Some(true));
 }
+
+#[tokio::test]
+async fn groups_members_accept_plain_ids() {
+    let (base_url, _server) =
+        serve(vec![wrap_response(r#"{"count":2,"items":[113841074,7]}"#)]).await;
+    let client = Client::new("t").unwrap().with_base_url(&base_url);
+    let feed = client
+        .groups()
+        .members(1)
+        .count(2)
+        .send_feed()
+        .await
+        .unwrap();
+    assert_eq!(feed.items[0].id, 113841074);
+    assert_eq!(feed.items[1].id, 7);
+    assert_eq!(feed.items[0].role, None);
+}

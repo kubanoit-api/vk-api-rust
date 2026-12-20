@@ -513,6 +513,7 @@ pub struct PostReach {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(from = "Value")]
 pub struct Member {
     pub id: i64,
     #[serde(default, rename = "type")]
@@ -523,6 +524,41 @@ pub struct Member {
     pub can_message: Option<bool>,
     #[serde(flatten)]
     pub extra: Extra,
+}
+
+impl From<Value> for Member {
+    fn from(value: Value) -> Self {
+        match value.as_i64() {
+            Some(id) => Self {
+                id,
+                ..Self::default()
+            },
+            None => {
+                let fields: MemberFields = serde_json::from_value(value).unwrap_or_default();
+                Self {
+                    id: fields.id,
+                    kind: fields.kind,
+                    role: fields.role,
+                    can_message: fields.can_message,
+                    extra: fields.extra,
+                }
+            }
+        }
+    }
+}
+
+#[derive(Default, Deserialize)]
+struct MemberFields {
+    #[serde(default)]
+    id: i64,
+    #[serde(default, rename = "type")]
+    kind: Option<String>,
+    #[serde(default)]
+    role: Option<String>,
+    #[serde(default, deserialize_with = "lenient::bool")]
+    can_message: Option<bool>,
+    #[serde(flatten)]
+    extra: Extra,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
