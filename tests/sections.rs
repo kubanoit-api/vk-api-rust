@@ -403,3 +403,27 @@ async fn groups_token_permissions_and_online_status() {
     let status = client.groups().online_status(1).await.unwrap();
     assert_eq!(status.status.as_deref(), Some("online"));
 }
+
+#[tokio::test]
+async fn groups_get_by_id_accepts_object_shape() {
+    let (base_url, _server) = serve(vec![wrap_response(
+        r#"{"groups":[{"id":9,"name":"X","is_closed":false}],"profiles":[]}"#,
+    )])
+    .await;
+    let client = Client::new("t").unwrap().with_base_url(&base_url);
+    let groups = client.groups().get_by_id([9]).send_groups().await.unwrap();
+    assert_eq!(groups[0].id, 9);
+    assert_eq!(groups[0].is_closed, Some(false));
+}
+
+#[tokio::test]
+async fn users_lenient_booleans() {
+    let (base_url, _server) = serve(vec![wrap_response(
+        r#"[{"id":1,"first_name":"A","is_closed":false},{"id":2,"is_closed":1}]"#,
+    )])
+    .await;
+    let client = Client::new("t").unwrap().with_base_url(&base_url);
+    let users = client.users().get([1, 2]).send_users().await.unwrap();
+    assert_eq!(users[0].is_closed, Some(false));
+    assert_eq!(users[1].is_closed, Some(true));
+}

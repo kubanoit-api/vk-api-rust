@@ -3,6 +3,23 @@ use serde_json::{Map, Value};
 
 pub type Extra = Map<String, Value>;
 
+pub mod lenient {
+    use serde::{Deserialize, Deserializer};
+
+    pub fn bool<'de, D>(deserializer: D) -> Result<Option<bool>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let value = Option::<serde_json::Value>::deserialize(deserializer)?;
+        Ok(match value {
+            Some(serde_json::Value::Bool(flag)) => Some(flag),
+            Some(serde_json::Value::Number(number)) => Some(number.as_i64() != Some(0)),
+            Some(serde_json::Value::String(text)) => Some(text != "0" && !text.is_empty()),
+            _ => None,
+        })
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Group {
     pub id: i64,
@@ -10,8 +27,8 @@ pub struct Group {
     pub name: Option<String>,
     #[serde(default)]
     pub screen_name: Option<String>,
-    #[serde(default)]
-    pub is_closed: Option<i64>,
+    #[serde(default, deserialize_with = "lenient::bool")]
+    pub is_closed: Option<bool>,
     #[serde(default, rename = "type")]
     pub kind: Option<Value>,
     #[serde(default)]
@@ -57,8 +74,8 @@ pub struct User {
     pub screen_name: Option<String>,
     #[serde(default)]
     pub deactivated: Option<String>,
-    #[serde(default)]
-    pub is_closed: Option<i64>,
+    #[serde(default, deserialize_with = "lenient::bool")]
+    pub is_closed: Option<bool>,
     #[serde(default)]
     pub sex: Option<i64>,
     #[serde(default)]
@@ -234,7 +251,7 @@ pub struct Comment {
     pub thread: Option<CommentThread>,
     #[serde(default)]
     pub parents_stack: Option<Vec<i64>>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient::bool")]
     pub deleted: Option<bool>,
     #[serde(flatten)]
     pub extra: Extra,
@@ -259,9 +276,9 @@ pub struct Message {
     pub text: Option<String>,
     #[serde(default)]
     pub out: Option<i64>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient::bool")]
     pub important: Option<bool>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient::bool")]
     pub is_hidden: Option<bool>,
     #[serde(default)]
     pub attachments: Option<Vec<Value>>,
@@ -322,7 +339,7 @@ pub struct Conversation {
     pub out_read_cmid: Option<i64>,
     #[serde(default)]
     pub unread_count: Option<i64>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient::bool")]
     pub important: Option<bool>,
     #[serde(default)]
     pub unanswered: Option<bool>,
@@ -411,7 +428,7 @@ pub struct Photo {
     pub date: Option<i64>,
     #[serde(default)]
     pub sizes: Option<Vec<PhotoSize>>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient::bool")]
     pub has_tags: Option<bool>,
     #[serde(default)]
     pub access_key: Option<String>,
@@ -536,6 +553,25 @@ pub struct Feed<T> {
     pub groups: Vec<Group>,
     #[serde(flatten)]
     pub extra: Extra,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GroupsResponse {
+    Object {
+        #[serde(default = "Vec::new")]
+        groups: Vec<Group>,
+    },
+    Array(Vec<Group>),
+}
+
+impl GroupsResponse {
+    pub fn into_groups(self) -> Vec<Group> {
+        match self {
+            GroupsResponse::Object { groups } => groups,
+            GroupsResponse::Array(groups) => groups,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

@@ -1,6 +1,6 @@
 use super::{Client, Request, wrap_request};
 use crate::error::Result;
-use crate::models::{Feed, Group, Member, OnlineStatus, TokenPermissions, User};
+use crate::models::{Feed, Group, GroupsResponse, Member, OnlineStatus, TokenPermissions, User};
 use crate::params::Param;
 use serde_json::Value;
 
@@ -161,7 +161,7 @@ impl<'a> GroupsGetById<'a> {
     }
 
     pub async fn send_groups(self) -> Result<Vec<Group>> {
-        self.0.send_as().await
+        Ok(self.0.send_as::<GroupsResponse>().await?.into_groups())
     }
 }
 

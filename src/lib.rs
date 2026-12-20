@@ -10,8 +10,8 @@ pub use client::{
 pub use error::{CAPTCHA_NEEDED, Error, FLOOD_ERROR, Result, VkError};
 pub use models::{
     CanWrite, ChatCreated, ChatSettings, Comment, CommentThread, Conversation, ConversationEntry,
-    Extra, Feed, Group, InviteLink, LikesCount, LikesInfo, Member, Message, MessageSent,
-    OnlineStatus, Peer, Photo, PhotoAlbum, PhotoSize, Post, PostCreated, PostReach, RepostResult,
-    Reposts, TokenPermissions, UploadServer, User, Views, upload_url,
+    Extra, Feed, Group, GroupsResponse, InviteLink, LikesCount, LikesInfo, Member, Message,
+    MessageSent, OnlineStatus, Peer, Photo, PhotoAlbum, PhotoSize, Post, PostCreated, PostReach,
+    RepostResult, Reposts, TokenPermissions, UploadServer, User, Views, upload_url,
 };
 pub use params::{Param, Params};
